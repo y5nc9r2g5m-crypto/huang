@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>身份信息确认</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family: "Microsoft YaHei",sans-serif;}
+  body{overflow:hidden;}
+
+  /* 页面1：身份验证 */
+  #page1{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:linear-gradient(180deg, #0f1c2c, #1a2a3c, #273b54);
+    display:flex;align-items:center;justify-content:center;z-index:30;
+  }
+  .login-box{
+    width:340px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    border-radius:20px;
+    padding:35px 30px;
+    border:1px solid rgba(255,255,255,0.15);
+  }
+  .login-box h2{
+    color:#fff;text-align:center;margin-bottom:25px;font-weight:500;
+  }
+  .login-box input{
+    width:100%;height:46px;
+    background:rgba(255,255,255,0.12);
+    border:none;border-radius:10px;
+    margin:8px 0;padding:0 15px;
+    color:#fff;font-size:15px;
+  }
+  .login-box input::placeholder{color:rgba(255,255,255,0.5);}
+  .btns{display:flex;gap:10px;margin-top:18px;}
+  .btns button{
+    flex:1;height:46px;
+    border:none;border-radius:10px;
+    font-size:15px;cursor:pointer;
+  }
+  #confirm{background:#4a90e2;color:#fff;}
+  #cancel{background:rgba(255,255,255,0.15);color:#fff;}
+
+  /* 页面2：祝福气泡 */
+  #page2{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:linear-gradient(180deg, #0b1320, #101a28, #182538);
+    padding:25px;display:none;overflow-y:auto;z-index:20;
+  }
+  #chat{display:flex;flex-direction:column;gap:12px;padding-bottom:100px;}
+  .bubble{
+    max-width:80%;padding:14px 18px;border-radius:16px;
+    opacity:0;transform:translateY(20px);transition:all 0.5s;
+  }
+  .bubble.show{opacity:1;transform:translateY(0);}
+  .bubble.left{align-self:flex-start;background:linear-gradient(90deg,#3b82f6,#60a5fa);color:#fff;}
+  .bubble.right{align-self:flex-end;background:linear-gradient(90deg,#2dd4bf,#5eead4);color:#0f172a;}
+
+  /* 页面3：粒子文字 */
+  #page3{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:#050a13;display:none;
+    flex-direction:column;align-items:center;justify-content:center;z-index:10;
+  }
+  canvas{position:absolute;top:0;left:0;width:100%;height:100%;}
+  #name{font-size:56px;color:#fff;font-weight:bold;margin-bottom:10px;z-index:11;}
+  #wish{font-size:48px;color:#3b82f6;font-weight:bold;z-index:11;}
+</style>
+</head>
+<body>
+
+<!-- 页面1 -->
+<div id="page1">
+  <div class="login-box">
+    <h2>身份信息确认</h2>
+    <input type="text" id="username" value="黄振俊" readonly>
+    <input type="password" id="pwd" placeholder="">
+    <div class="btns">
+      <button id="confirm">确定</button>
+      <button id="cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 页面2 -->
+<div id="page2">
+  <div id="chat"></div>
+</div>
+
+<!-- 页面3 -->
+<div id="page3">
+  <canvas id="canvas"></canvas>
+  <div id="name">黄振俊</div>
+  <div id="wish">生日快乐</div>
+</div>
+
+<script>
+  // 登录验证
+  confirm.onclick = function(){
+    if(pwd.value === '0220'){
+      page1.style.display = 'none';
+      page2.style.display = 'block';
+      startBless();
+    }else{
+      alert('信息不正确');
+    }
+  }
+  cancel.onclick = function(){pwd.value = '';}
+
+  // 30条祝福
+  const list = [
+    "祝黄振俊生日快乐，自由如风！",
+    "愿黄振俊心向旷野，无畏向前",
+    "黄振俊，新一岁，奔赴山海与热爱",
+    "祝黄振俊平安顺遂，万事尽兴",
+    "愿黄振俊眼里有光，心中有海",
+    "黄振俊，保持热爱，永远滚烫",
+    "祝黄振俊人生坦荡，步步生光",
+    "愿黄振俊不被定义，自在生长",
+    "黄振俊，生日快乐，未来可期",
+    "祝黄振俊所行皆坦途，所愿皆成真",
+    "愿黄振俊永远少年，永远清澈",
+    "黄振俊，新岁启程，光芒万丈",
+    "祝黄振俊乘风破浪，不负韶华",
+    "愿黄振俊日子清透，温柔自由",
+    "黄振俊，祝你永远热烈永远真诚",
+    "祝黄振俊岁岁常欢愉，年年皆胜意",
+    "愿黄振俊一路生花，步步美好",
+    "黄振俊，做最自由最闪亮的自己",
+    "祝黄振俊好运常在，喜乐常伴",
+    "愿黄振俊奔赴下一场山海与精彩",
+    "黄振俊，新一岁，更勇敢更坚定",
+    "祝黄振俊生活明朗，万物可爱",
+    "愿黄振俊每一步都走在热爱里",
+    "黄振俊，生日快乐，永远向阳",
+    "祝黄振俊心有繁星，沐光而行",
+    "愿黄振俊风雨兼程，亦有归途",
+    "黄振俊，愿你永远有梦有远方",
+    "祝黄振俊自在如风，无畏去闯",
+    "愿黄振俊所得皆所期，所失皆无碍",
+    "黄振俊，生日快乐，永远自在如风"
+  ];
+
+  let i = 0;
+  function startBless(){
+    let timer = setInterval(()=>{
+      if(i >= list.length){
+        clearInterval(timer);
+        setTimeout(()=>{
+          page2.style.display = 'none';
+          page3.style.display = 'flex';
+          initParticle();
+        }, 3000);
+        return;
+      }
+      const b = document.createElement('div');
+      b.className = `bubble ${i%2===0 ? 'left' : 'right'}`;
+      b.innerText = list[i];
+      chat.appendChild(b);
+      setTimeout(()=>b.classList.add('show'), 50);
+      i++;
+    }, 600);
+  }
+
+  // 粒子动画
+  function initParticle(){
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle{
+      constructor(){
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.r = 2.5;
+        this.color = '#3b82f6';
+      }
+      update(){
+        this.x += (Math.random()-0.5)*0.8;
+        this.y += (Math.random()-0.5)*0.8;
+      }
+      draw(){
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    const particles = Array.from({length:900},()=>new Particle());
+    function draw(){
+      ctx.fillStyle = 'rgba(5,10,19,0.2)';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p=>{p.update();p.draw();});
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+</script>
+</body>
+</html>
